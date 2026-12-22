@@ -276,6 +276,7 @@ public class DrugsService {
 
                 List<DrugsStock> savedStocks = addDrugs(d);
 
+                List<DrugLog> logsList = new ArrayList<>();
                 for (DrugsStock savedStock : savedStocks)
                 {
                     DrugLog dl = new DrugLog();
@@ -287,8 +288,9 @@ public class DrugsService {
                     dl.setUpdatedTime(LocalTime.now());
                     dl.setStock(savedStock);
                     dl.setDoctor(doctor);
-                    drugsLogRepo.save(dl);
+                    logsList.add(dl);
                 }
+                drugsLogRepo.saveAll(logsList);
 
                 response.setStatus(HttpStatus.OK.value());
                 response.setMessage("Drugs Added Successfully");
@@ -305,6 +307,7 @@ public class DrugsService {
     public String updateBulkDrugs(List<DrugsStock> stockList) {
         Doctor doctor = securityService.getCurrentDoctor();
         if (stockList != null) {
+            List<DrugLog> drugLogList  = new ArrayList<>();
             for (int i = 0; i < stockList.size(); i++) {
                 DrugsStock stock = stockList.get(i);
                 Long originalQuantity = stock.getQuantity();
@@ -330,8 +333,10 @@ public class DrugsService {
                 drugLog.setStock(stock);
                 drugLog.setDoctor(doctor);
                 drugLog.setAction("UPDATE");
-                drugsLogRepo.save(drugLog);
+                drugLogList.add(drugLog);
             }
+
+            drugsLogRepo.saveAll(drugLogList);
 
             drugsRepo.saveAll(stockList);
             return "Drugs Updated Successfully!!!";
